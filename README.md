@@ -4,6 +4,15 @@
 
 An open-source point of sale and loyalty system for car washes. It is Arabic-first, right-to-left, and also available in English.
 
+[![CI](https://github.com/drma0044/carwash-pos/actions/workflows/ci.yml/badge.svg)](https://github.com/drma0044/carwash-pos/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+| Active orders | Services | Cart |
+|---|---|---|
+| <img src="docs/screenshots/orders.png" width="240" alt="Active orders screen"> | <img src="docs/screenshots/services.png" width="240" alt="Services screen"> | <img src="docs/screenshots/cart.png" width="240" alt="Cart screen"> |
+
+The screenshots use demo data.
+
 ## What it does
 
 **Cashier app (Android, Flutter)**
