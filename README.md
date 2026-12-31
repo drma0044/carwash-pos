@@ -49,7 +49,7 @@ Cashier app ────────────┤
 
 ## Setup
 
-You need Flutter 3.35.2, Node.js 22, the Firebase CLI, and accounts on Firebase, Cloudflare and [WalletWallet](https://walletwallet.dev).
+You need Flutter 3.35.2, Node.js 22.19 or later, the Firebase CLI, and accounts on Firebase, Cloudflare and [WalletWallet](https://walletwallet.dev).
 
 1. **Create a Firebase project** with a Firestore database, then connect the app:
    ```bash
