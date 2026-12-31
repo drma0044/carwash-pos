@@ -135,7 +135,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Future<void> _openPos() async {
     // الكاشير يفتح مباشرة على فرع الجهاز؛ ويُسأل عن الفرع مرة واحدة فقط إذا لم يُحدد
-    var branch = Branch.tryParse(AppSettings.instance.branchId);
+    var branch = Branch.tryParse(AppSettings.instance.branchId) ?? Branch.only;
     branch ??= await showModalBottomSheet<Branch>(
       context: context,
       builder: (context) => SafeArea(

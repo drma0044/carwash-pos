@@ -71,28 +71,25 @@ class Branch {
   String get name => tr(nameAr, nameEn);
   String get shortName => tr(shortAr, shortEn);
 
-  static const Branch north = Branch._(
-    'north',
-    BusinessConfig.northNameAr,
-    BusinessConfig.northNameEn,
-    BusinessConfig.northShortAr,
-    BusinessConfig.northShortEn,
-    BusinessConfig.northInvoicePrefix,
-    BusinessConfig.northActivityAr,
-    BusinessConfig.northActivityEn,
-  );
-  static const Branch south = Branch._(
-    'south',
-    BusinessConfig.southNameAr,
-    BusinessConfig.southNameEn,
-    BusinessConfig.southShortAr,
-    BusinessConfig.southShortEn,
-    BusinessConfig.southInvoicePrefix,
-    BusinessConfig.southActivityAr,
-    BusinessConfig.southActivityEn,
+  Branch._fromConfig(BranchConfig c)
+    : this._(
+        c.id,
+        c.nameAr,
+        c.nameEn,
+        c.shortAr,
+        c.shortEn,
+        c.invoicePrefix,
+        c.activityAr,
+        c.activityEn,
+      );
+
+  /// الفروع من `business.json` بالترتيب نفسه (فرع واحد على الأقل).
+  static final List<Branch> values = List.unmodifiable(
+    BusinessConfig.branches.map(Branch._fromConfig),
   );
 
-  static const List<Branch> values = [north, south];
+  /// الفرع الوحيد، أو null إذا كان للمغسلة أكثر من فرع.
+  static Branch? get only => values.length == 1 ? values.first : null;
 
   /// قيمة الفرع الخاصة بالأدمن (صلاحية على جميع الفروع).
   static const String allBranchesId = 'all';

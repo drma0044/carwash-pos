@@ -193,7 +193,10 @@ class _PinLoginScreenState extends State<PinLoginScreen> with SingleTickerProvid
       home = AdminDashboardScreen(user: user);
     } else {
       // فرع الجهاز (من الإعدادات) أولاً، ثم فرع الموظف المسجل
-      final branch = Branch.tryParse(AppSettings.instance.branchId) ?? Branch.tryParse(user.branch);
+      final branch =
+          Branch.tryParse(AppSettings.instance.branchId) ??
+          Branch.tryParse(user.branch) ??
+          Branch.only;
       if (branch == null) {
         _fail(
           tr(

@@ -333,7 +333,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
     _nameEn = TextEditingController(text: user?.nameEn ?? '');
     _pin = TextEditingController(text: user?.pin ?? '');
     _role = user?.role ?? UserRole.employee;
-    _branch = Branch.tryParse(user?.branch)?.id ?? Branch.north.id;
+    _branch = Branch.tryParse(user?.branch)?.id ?? Branch.values.first.id;
     _active = user?.isActive ?? true;
   }
 

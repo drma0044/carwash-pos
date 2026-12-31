@@ -51,7 +51,7 @@ export function buildPass(customer, settings, origin) {
     ],
     backFields: [
       { label: 'الفرع', value: `${branch.name} - ${branch.activity}` },
-      { label: 'هاتف الفرعين', value: BUSINESS.phone },
+      { label: 'الهاتف', value: BUSINESS.phone },
       { label: 'رابط بطاقتك', value: cardUrl },
     ],
     locations: [{

@@ -113,7 +113,7 @@
 
       <!-- يظهر عند فتح الرابط بدون بيانات الطلب -->
       <div id="manual" class="hidden">
-        <div class="field">
+        <div class="field" id="branchField">
           <label for="branch">الفرع</label>
           <select id="branch">
           </select>
@@ -158,6 +158,7 @@
     const app = initializeApp(BUSINESS.firebase);
     const db = getFirestore(app);
 
+    const SINGLE = Object.keys(BUSINESS.branches).length === 1;
     const ACTIVITY = Object.fromEntries(
       Object.entries(BUSINESS.branches).map(([id, b]) => [id, b.activity]),
     );
@@ -167,7 +168,7 @@
     const q = new URLSearchParams(location.search);
     const clean = (v, max) => (v || "").toString().trim().slice(0, max);
     const params = {
-      branch: ["north", "south"].includes(q.get("b")) ? q.get("b") : "",
+      branch: Object.hasOwn(BUSINESS.branches, q.get("b") ?? "") ? q.get("b") : "",
       orderId: clean(q.get("o"), 60).replace(/[^A-Za-z0-9_-]/g, ""),
       phone: clean(q.get("p"), 20).replace(/\D/g, ""),
       cars: clean(q.get("c"), 80),
@@ -195,6 +196,7 @@
         (params.employee ? `<span class="info">👤 ${escapeHtml(params.employee)}</span>` : "");
     } else {
       $("manual").classList.remove("hidden");
+      if (SINGLE) $("branchField").classList.add("hidden");
       if (params.branch) $("branch").value = params.branch;
       $("branch").addEventListener("change", () => ($("activity").textContent = ACTIVITY[$("branch").value]));
       $("activity").textContent = ACTIVITY[$("branch").value];

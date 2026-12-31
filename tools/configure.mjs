@@ -7,7 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../', import.meta.url);
-const BRANCHES = ['north', 'south'];
+const MAX_BRANCHES = 20;
 const NOTE = 'Generated from business.json by tools/configure.mjs. Do not edit.';
 
 /** Returns a list of problems. An empty list means the settings are usable. */
@@ -31,10 +31,13 @@ export function problems(c) {
   match('countryCode', /^\d{1,4}$/, 'digits only, for example 968');
   match('phone', /^\d{5,14}$/, 'digits only, without the country code');
   text('registrationNumber', 30);
-  if (Object.keys(c.branches ?? {}).sort().join() !== BRANCHES.join()) {
-    out.push('branches: keep exactly the two IDs north and south, and change their names instead');
-  }
-  for (const id of BRANCHES) {
+  const ids = Object.keys(c.branches ?? {});
+  if (!ids.length || ids.length > MAX_BRANCHES) out.push(`branches: add from 1 to ${MAX_BRANCHES} branches`);
+  for (const id of ids) {
+    if (!/^[a-z][a-z0-9]{1,19}$/.test(id) || id === 'all') {
+      out.push(`branches.${id}: an ID has 2 to 20 small English letters or digits, starts with a letter, and is not "all"`);
+      continue;
+    }
     const at = `branches.${id}`;
     for (const lang of ['ar', 'en']) {
       if (text(`${at}.name.${lang}`, 40).includes(' - ')) out.push(`${at}.name.${lang}: " - " is not allowed`);
@@ -46,7 +49,8 @@ export function problems(c) {
     if (!Number.isFinite(latitude) || Math.abs(latitude) > 90) out.push(`${at}.location.latitude: a number from -90 to 90`);
     if (!Number.isFinite(longitude) || Math.abs(longitude) > 180) out.push(`${at}.location.longitude: a number from -180 to 180`);
   }
-  if (c.branches?.north?.invoicePrefix === c.branches?.south?.invoicePrefix) {
+  const prefixes = ids.map((id) => c.branches[id]?.invoicePrefix);
+  if (new Set(prefixes).size !== prefixes.length) {
     out.push('branches: each branch needs a different invoicePrefix');
   }
   for (const key of ['loyaltyServer', 'ratingPage']) {
@@ -65,19 +69,50 @@ function dartFile(c) {
   const lines = [
     ['nameAr', c.name.ar], ['nameEn', c.name.en], ['activityAr', c.activity.ar], ['activityEn', c.activity.en],
     ['phone', c.phone], ['registrationNumber', c.registrationNumber],
-    ...BRANCHES.flatMap((id) => {
-      const b = c.branches[id];
-      return [
-        [`${id}NameAr`, b.name.ar], [`${id}NameEn`, b.name.en],
-        [`${id}ShortAr`, b.shortName.ar], [`${id}ShortEn`, b.shortName.en],
-        [`${id}ActivityAr`, b.activity.ar], [`${id}ActivityEn`, b.activity.en],
-        [`${id}InvoicePrefix`, b.invoicePrefix],
-      ];
-    }),
     ['loyaltyServer', c.links.loyaltyServer], ['ratingPage', c.links.ratingPage],
   ];
-  return `// ${NOTE}\n\nclass BusinessConfig {\n  BusinessConfig._();\n\n${
-    lines.map(([k, v]) => `  static const String ${k} = ${dart(v)};`).join('\n')}\n}\n`;
+  const branches = Object.entries(c.branches).map(([id, b]) => {
+    const fields = [
+      ['id', id], ['nameAr', b.name.ar], ['nameEn', b.name.en],
+      ['shortAr', b.shortName.ar], ['shortEn', b.shortName.en], ['invoicePrefix', b.invoicePrefix],
+      ['activityAr', b.activity.ar], ['activityEn', b.activity.en],
+    ];
+    return `    BranchConfig(\n${fields.map(([k, v]) => `      ${k}: ${dart(v)},`).join('\n')}\n    ),`;
+  });
+  return `// ${NOTE}
+
+class BusinessConfig {
+  BusinessConfig._();
+
+${lines.map(([k, v]) => `  static const String ${k} = ${dart(v)};`).join('\n')}
+
+  static const List<BranchConfig> branches = [
+${branches.join('\n')}
+  ];
+}
+
+class BranchConfig {
+  const BranchConfig({
+    required this.id,
+    required this.nameAr,
+    required this.nameEn,
+    required this.shortAr,
+    required this.shortEn,
+    required this.invoicePrefix,
+    required this.activityAr,
+    required this.activityEn,
+  });
+
+  final String id;
+  final String nameAr;
+  final String nameEn;
+  final String shortAr;
+  final String shortEn;
+  final String invoicePrefix;
+  final String activityAr;
+  final String activityEn;
+}
+`;
 }
 
 const jsFile = (value) => `// ${NOTE}\nexport const BUSINESS = ${JSON.stringify(value, null, 2)};\n`;
@@ -94,7 +129,8 @@ export async function render(c, read = (path) => readFile(new URL(path, ROOT), '
   const list = problems(c);
   if (list.length) throw new Error(`business.json needs changes:\n- ${list.join('\n- ')}`);
 
-  const branches = Object.fromEntries(BRANCHES.map((id) => {
+  const ids = Object.keys(c.branches);
+  const branches = Object.fromEntries(ids.map((id) => {
     const b = c.branches[id];
     return [id, { name: b.name.ar, activity: b.activity.ar }];
   }));
@@ -109,12 +145,17 @@ export async function render(c, read = (path) => readFile(new URL(path, ROOT), '
   worker = setVar(worker, 'PUBLIC_ORIGIN', c.links.loyaltyServer);
   worker = setVar(worker, 'TURNSTILE_SITE_KEY', c.turnstileSiteKey);
 
+  const rulesList = /(function validBranch\(branchId\) \{\s*return branchId in )\[[^\]]*\]/;
+  const rules = await read('firestore.rules');
+  if (!rulesList.test(rules)) throw new Error('firestore.rules: the validBranch function is missing');
+
   return {
+    'firestore.rules': rules.replace(rulesList, (_, start) => `${start}[${ids.map((id) => `'${id}'`).join(', ')}]`),
     'lib/core/business_config.dart': dartFile(c),
     'loyalty_worker/src/business.js': jsFile({
       name: c.name.ar,
       phone: c.phone,
-      branches: Object.fromEntries(BRANCHES.map((id) => [id, { ...branches[id], ...c.branches[id].location }])),
+      branches: Object.fromEntries(ids.map((id) => [id, { ...branches[id], ...c.branches[id].location }])),
     }),
     'loyalty_worker/public/business.js': jsFile(page),
     'rating_web/business.js': jsFile({ ...page, name: c.name.en, firebase: c.firebaseWeb }),

@@ -27,7 +27,7 @@ class CustomersMarketingTab extends StatefulWidget {
 }
 
 class _CustomersMarketingTabState extends State<CustomersMarketingTab> {
-  Branch _branch = Branch.north;
+  Branch _branch = Branch.values.first;
   late Stream<List<CustomerModel>> _stream;
   final _searchController = TextEditingController();
   String _query = '';

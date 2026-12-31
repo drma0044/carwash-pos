@@ -27,6 +27,28 @@ test('new details reach the app, the server and the pages', async () => {
   assert.ok(out['loyalty_worker/wrangler.jsonc'].includes('"FIREBASE_PROJECT_ID": "new-project"'));
 });
 
+test('one branch, or a third one, reaches every file', async () => {
+  const one = await load();
+  one.branches = { main: one.branches.north };
+  const out = await render(one);
+  assert.ok(out['firestore.rules'].includes("return branchId in ['main'];"));
+  for (const path of ['lib/core/business_config.dart', 'loyalty_worker/src/business.js', 'loyalty_worker/public/business.js', 'rating_web/business.js']) {
+    assert.ok(out[path].includes('main') && !/['"](north|south)['"]/.test(out[path]), path);
+  }
+  const three = await load();
+  three.branches.east = { ...three.branches.north, invoicePrefix: 'EST' };
+  assert.ok((await render(three))['firestore.rules'].includes("['north', 'south', 'east']"));
+});
+
+test('branch IDs are checked', async () => {
+  for (const id of ['all', 'North', 'a_b', "x'y", 'é1', '1st']) {
+    const c = await load();
+    c.branches = { [id]: c.branches.north };
+    assert.ok(problems(c).length, id);
+  }
+  assert.ok(problems({ ...(await load()), branches: {} }).length);
+});
+
 test('mistakes are explained', async () => {
   const c = await load();
   c.phone = '9000 0001';

@@ -64,7 +64,9 @@ class DynamicQrDialog extends StatefulWidget {
 
 class _DynamicQrDialogState extends State<DynamicQrDialog> with WidgetsBindingObserver {
   late String? _branchId =
-      Branch.tryParse(AppSettings.instance.branchId)?.id ?? Branch.tryParse(widget.user.branch)?.id;
+      Branch.tryParse(AppSettings.instance.branchId)?.id ??
+      Branch.tryParse(widget.user.branch)?.id ??
+      Branch.only?.id;
 
   DynamicQr? _qr;
   DateTime? _expiresAt;

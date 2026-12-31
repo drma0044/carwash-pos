@@ -54,7 +54,7 @@ class UserModel {
       pin: parseString(map['pin']),
       role: role,
       branch: rawBranch.isEmpty
-          ? (role == UserRole.admin ? Branch.allBranchesId : Branch.north.id)
+          ? (role == UserRole.admin ? Branch.allBranchesId : Branch.values.first.id)
           : rawBranch,
       isActive: parseBool(map['is_active'], true),
       createdAt: parseDateTime(map['created_at']),

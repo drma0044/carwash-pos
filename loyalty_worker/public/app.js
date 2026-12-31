@@ -10,6 +10,8 @@ $('brandLine').textContent = BUSINESS.name;
 for (const [id, { name, activity }] of Object.entries(BUSINESS.branches)) {
   $('branch').add(new Option(`${name} - ${activity}`, id));
 }
+const SINGLE = Object.keys(BUSINESS.branches).length === 1;
+if (SINGLE) $('branch').selectedIndex = 1; // الخيار الأول «اختر الفرع»
 $('footBranches').textContent = Object.values(BUSINESS.branches).map((b) => b.name).join(' و');
 $('footPhone').textContent = BUSINESS.phone;
 $('footPhone').href = `tel:+${BUSINESS.countryCode}${BUSINESS.phone}`;
@@ -75,7 +77,7 @@ function say(title, text) {
 function show({ form = false, pick = false, add = null, wallet = null, retry = null, note = '' } = {}) {
   walletCheck += 1; // يوقف أي متابعة سابقة لحالة المحفظة
   $('status').hidden = true;
-  $('pick').hidden = !pick;
+  $('pick').hidden = !pick || SINGLE;
   $('form').hidden = !form;
   $('add').hidden = !add;
   $('add').onclick = add;
@@ -151,7 +153,7 @@ function showCard(card, title, text) {
   say(title ?? `أهلاً ${card.name}`, text ?? (card.has_free_wash
     ? `لديك غسلة مجانية. امسح الباركود عند كاشير ${branchName(card.branch)} لاستخدامها.` : left(card.stars)));
   if (!card.share_url) return show({ pick: true, retry: home, note: 'تسجيلك محفوظ، وبطاقة المحفظة قيد التجهيز.' });
-  show({ pick: true, wallet: card.share_url, note: 'لكل فرع بطاقة ونجوم منفصلة. اختر الفرع لعرض بطاقته.' });
+  show({ pick: true, wallet: card.share_url, note: SINGLE ? '' : 'لكل فرع بطاقة ونجوم منفصلة. اختر الفرع لعرض بطاقته.' });
   confirmWallet(card);
 }
 

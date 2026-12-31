@@ -80,6 +80,8 @@ class FakeLoyaltyService extends LoyaltyService {
   ]);
 }
 
+final _south = Branch.tryParse('south')!;
+
 const _user = UserModel(
   id: 'u1',
   name: 'موظف',
@@ -163,12 +165,12 @@ void main() {
     expect(find.text('في المحفظة'), findsOneWidget);
     expect(find.text('لم تُضف بعد'), findsOneWidget);
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
-    final south = find.widgetWithText(FilterChip, BusinessConfig.southNameAr);
-    await tester.tap(south);
+    final southChip = find.widgetWithText(FilterChip, _south.nameAr);
+    await tester.tap(southChip);
     await tester.pump();
     expect(find.text('سعيد'), findsNothing);
     expect(find.text('Ahmed'), findsOneWidget);
-    await tester.tap(south);
+    await tester.tap(southChip);
     await tester.pump();
     await tester.enterText(find.byType(TextField), '٩٠٠٠');
     await tester.pump();
@@ -262,8 +264,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Ahmed'));
     await tester.pumpAndSettle();
-    expect(find.text('${BusinessConfig.nameAr} - ${BusinessConfig.southNameAr}'), findsOneWidget);
-    expect(find.text(BusinessConfig.southActivityAr), findsOneWidget);
+    expect(find.text('${BusinessConfig.nameAr} - ${_south.nameAr}'), findsOneWidget);
+    expect(find.text(_south.activityAr), findsOneWidget);
     final delete = find.byKey(const ValueKey('vip_delete_card'));
     await tester.ensureVisible(delete);
     await tester.tap(delete);
@@ -309,7 +311,7 @@ void main() {
 
   testWidgets('door poster PDF is generated', (tester) async {
     await tester.runAsync(() async {
-      final bytes = await DoorPosterPdf.generate(Branch.south);
+      final bytes = await DoorPosterPdf.generate(_south);
       expect(String.fromCharCodes(bytes.take(4)), '%PDF');
     });
   });

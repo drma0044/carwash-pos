@@ -62,11 +62,12 @@ You need Flutter 3.35.2, Node.js 22, the Firebase CLI, and accounts on Firebase,
    ```
    The script checks the values and copies them to the app, the loyalty server and the web pages. Run it again after every change. Replace `assets/images/logo.png` and the images in `loyalty_worker/public/img/` and `rating_web/` with your own.
 
-   The system has two branches with the fixed IDs `north` and `south`. Change their names freely, but keep the IDs.
+   Add from 1 to 20 branches. The demo has two, `north` and `south`: remove one, or copy one and give it a new ID and invoice prefix. Choose the IDs before you start working, because orders, invoices and loyalty cards are stored under them. The tests use the two demo branches, so run them before you change `business.json`.
 3. **Deploy the rules and the rating page:**
    ```bash
    firebase deploy --only firestore:rules,hosting
    ```
+   Deploy the rules again if you add a branch.
 4. **Create the first admin.** Download a service account key from Firebase and keep it outside this folder:
    ```bash
    cd loyalty_worker
@@ -102,7 +103,6 @@ cd loyalty_worker && npm test            # needs the Firebase CLI and Java 25 or
 - Phone numbers are not verified by SMS.
 - A star is not linked to an invoice. Each one is recorded with the employee and branch.
 - The app uses Omani rials. Loyalty sign-up accepts mobile numbers from the six GCC countries.
-- The system is built for exactly two branches. Supporting any number would be a useful contribution.
 
 ## Contributing and license
 
