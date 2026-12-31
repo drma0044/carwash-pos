@@ -88,7 +88,7 @@ Before you distribute an APK, add your own signing key in `android/app/build.gra
 ```bash
 flutter analyze && flutter test
 cd loyalty_worker && npm run test:unit   # no emulator needed
-cd loyalty_worker && npm test            # needs the Firebase CLI and Java
+cd loyalty_worker && npm test            # needs the Firebase CLI and Java 25 or later
 ```
 
 ## Known limits
