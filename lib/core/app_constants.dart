@@ -3,14 +3,21 @@
 library;
 
 import 'app_settings.dart';
+import 'business_config.dart';
 
 /// بيانات المؤسسة كما تظهر في الواجهات وفي ترويسة فاتورة الـ PDF.
+/// القيم من `business.json` عبر `node tools/configure.mjs`.
 class BusinessInfo {
   BusinessInfo._();
 
-  static const String nameEn = 'Demo Car Wash';
-  static const String activityAr = 'تلميع و تغيير زيوت السيارات';
-  static const String activityEn = 'Car Polishing & Oil Change';
+  static const String nameAr = BusinessConfig.nameAr;
+  static const String nameEn = BusinessConfig.nameEn;
+
+  /// الاسم بلغة الواجهة.
+  static String get name => tr(nameAr, nameEn);
+
+  static const String activityAr = BusinessConfig.activityAr;
+  static const String activityEn = BusinessConfig.activityEn;
 
   /// نشاط المغسلة حسب فرع الجهاز الحالي (بلغة الواجهة).
   static String get activity =>
@@ -21,10 +28,10 @@ class BusinessInfo {
       Branch.tryParse(branchId)?.activityAr ?? activityAr;
 
   static const String commercialRegistrationLabel = 'س . ت';
-  static const String commercialRegistration = '0000000';
+  static const String commercialRegistration = BusinessConfig.registrationNumber;
 
   /// رقم التواصل الموحد في كل الفواتير.
-  static const String contactPhone = '90000001';
+  static const String contactPhone = BusinessConfig.phone;
 
   static const String logoAsset = 'assets/images/logo.png';
   static const String currencySymbol = 'R.O';
@@ -66,23 +73,23 @@ class Branch {
 
   static const Branch north = Branch._(
     'north',
-    'فرع الشمال',
-    'North Branch',
-    'الشمال',
-    'North',
-    'NTH',
-    'تنظيف و تلميع السيارات',
-    'Car Cleaning & Polishing',
+    BusinessConfig.northNameAr,
+    BusinessConfig.northNameEn,
+    BusinessConfig.northShortAr,
+    BusinessConfig.northShortEn,
+    BusinessConfig.northInvoicePrefix,
+    BusinessConfig.northActivityAr,
+    BusinessConfig.northActivityEn,
   );
   static const Branch south = Branch._(
     'south',
-    'فرع الجنوب',
-    'South Branch',
-    'الجنوب',
-    'South',
-    'STH',
-    'تلميع و تغيير زيوت السيارات',
-    'Car Polishing & Oil Change',
+    BusinessConfig.southNameAr,
+    BusinessConfig.southNameEn,
+    BusinessConfig.southShortAr,
+    BusinessConfig.southShortEn,
+    BusinessConfig.southInvoicePrefix,
+    BusinessConfig.southActivityAr,
+    BusinessConfig.southActivityEn,
   );
 
   static const List<Branch> values = [north, south];
@@ -133,10 +140,10 @@ class LoyaltyConfig {
   LoyaltyConfig._();
 
   /// خادم الولاء وصفحات العميل (Cloudflare Worker).
-  static const String baseUrl = 'https://vip.your-subdomain.workers.dev';
+  static const String baseUrl = BusinessConfig.loyaltyServer;
 
   /// رابط باركود الباب المطبوع: ثابت على Firebase Hosting ويحوّل إلى صفحة التسجيل.
-  static const String doorUrl = 'https://your-project.web.app/vip';
+  static const String doorUrl = '${BusinessConfig.ratingPage}/vip';
 
   /// رابط ملصق الفرع: صفحة التسجيل وفرعها مختار مسبقاً.
   static String doorUrlFor(Branch branch) => '$doorUrl?branch=${branch.id}';

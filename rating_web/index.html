@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0E1116" />
-  <title>قيّم خدمتنا — Demo Car Wash</title>
+  <title>قيّم خدمتنا</title>
   <link rel="icon" href="car.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -101,9 +101,9 @@
 <body>
   <main>
     <header>
-      <img src="car.png" alt="Demo Car Wash" />
-      <h1>Demo Car Wash</h1>
-      <p id="activity">تنظيف و تلميع السيارات</p>
+      <img src="car.png" alt="" />
+      <h1 id="businessName"></h1>
+      <p id="activity"></p>
     </header>
 
     <section class="card" id="formCard">
@@ -116,8 +116,6 @@
         <div class="field">
           <label for="branch">الفرع</label>
           <select id="branch">
-            <option value="north">فرع الشمال - تنظيف و تلميع السيارات</option>
-            <option value="south">فرع الجنوب - تلميع و تغيير زيوت السيارات</option>
           </select>
         </div>
         <div class="field">
@@ -147,29 +145,22 @@
       <p class="sub" id="doneText">وصلنا تقييمكم، ونسعد بخدمتكم دائماً.</p>
     </section>
 
-    <footer>Demo Car Wash • 90000001</footer>
+    <footer id="foot"></footer>
   </main>
 
   <script type="module">
+    import { BUSINESS } from "./business.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, doc, setDoc, addDoc, collection, serverTimestamp,
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const app = initializeApp({
-      apiKey: "YOUR_API_KEY",
-      authDomain: "your-project.firebaseapp.com",
-      projectId: "your-project",
-      storageBucket: "your-project.firebasestorage.app",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID",
-    });
+    const app = initializeApp(BUSINESS.firebase);
     const db = getFirestore(app);
 
-    const ACTIVITY = {
-      north: "تنظيف و تلميع السيارات",
-      south: "تلميع و تغيير زيوت السيارات",
-    };
+    const ACTIVITY = Object.fromEntries(
+      Object.entries(BUSINESS.branches).map(([id, b]) => [id, b.activity]),
+    );
     const TAGS = ["سرعة الإنجاز", "نظافة ممتازة", "تعامل راقي", "السعر", "أخرى"];
     const LABELS = ["", "سيئ 😞", "مقبول 😐", "جيد 🙂", "جيد جداً 😃", "ممتاز 🤩"];
 
@@ -185,6 +176,14 @@
     const hasOrder = Boolean(params.branch && params.cars);
 
     const $ = (id) => document.getElementById(id);
+
+    // بيانات المغسلة من business.json
+    document.title = `قيّم خدمتنا — ${BUSINESS.name}`;
+    $("businessName").textContent = BUSINESS.name;
+    $("foot").textContent = `${BUSINESS.name} • ${BUSINESS.phone}`;
+    for (const [id, b] of Object.entries(BUSINESS.branches)) {
+      $("branch").add(new Option(`${b.name} - ${b.activity}`, id));
+    }
     let stars = 0;
     const tags = new Set();
 

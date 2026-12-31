@@ -310,7 +310,7 @@ class _CustomerSheetState extends State<_CustomerSheet> {
         phone: widget.customer.phone,
         text:
             'أهلاً ${widget.customer.name} 🌟\n'
-            'هذا رابط بطاقتك في مغسلة النموذج (${Branch.arabicName(widget.customer.branchId)})، ونجومك محفوظة كما هي:\n$url\n\n'
+            'هذا رابط بطاقتك في ${BusinessInfo.nameAr} (${Branch.arabicName(widget.customer.branchId)})، ونجومك محفوظة كما هي:\n$url\n\n'
             'افتحه من هاتفك خلال 24 ساعة. الرابط خاص بك ويعمل مرة واحدة.',
       );
       if (!result.success && messenger.mounted) {

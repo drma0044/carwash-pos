@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, createSign } from 'node:crypto';
 import { beforeEach, test } from 'node:test';
+import { BUSINESS } from '../src/business.js';
 import { createApp } from '../src/app.js';
 import { DEFAULT_SETTINGS } from '../src/loyalty.js';
 
@@ -431,7 +432,7 @@ test('each branch has its own card and stars on the same phone', async () => {
   assert.deepEqual([star.data.branch, star.data.stars], ['south', 1]);
   await settle();
   assert.equal(walletCalls('POST').length, 2);
-  assert.equal(walletCalls('POST')[1].body.logoText, 'مغسلة النموذج - فرع الجنوب');
+  assert.equal(walletCalls('POST')[1].body.logoText, `${BUSINESS.name} - ${BUSINESS.branches.south.name}`);
   assert.ok(walletCalls('PUT').at(-1).url.endsWith('/serial-2'));
   assert.equal((await read('vip_customers/96890000001_north')).stars_count, 1);
   assert.equal((await call('/api/register', { cookie, body: { branch: 'south' } })).data.status, 'already_bound');

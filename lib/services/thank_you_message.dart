@@ -1,7 +1,8 @@
 import '../core/app_constants.dart';
+import '../core/business_config.dart';
 
 /// رابط صفحة التقييم الدائمة (Firebase Hosting).
-const ratingPageUrl = 'https://your-project.web.app';
+const ratingPageUrl = BusinessConfig.ratingPage;
 
 /// رابط التقييم مع بيانات الطلب: الفرع، الطلب، الهاتف، السيارات، الموظف.
 String ratingLink({

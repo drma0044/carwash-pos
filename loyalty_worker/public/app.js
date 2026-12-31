@@ -1,13 +1,26 @@
+import { BUSINESS } from './business.js';
+
 const $ = (id) => document.getElementById(id);
 const GOAL = 5;
 const KEY = 'carwash_vip';
+
+// بيانات المغسلة من business.json
+document.title = `بطاقة ${BUSINESS.name}`;
+$('brandLine').textContent = BUSINESS.name;
+for (const [id, { name, activity }] of Object.entries(BUSINESS.branches)) {
+  $('branch').add(new Option(`${name} - ${activity}`, id));
+}
+$('footBranches').textContent = Object.values(BUSINESS.branches).map((b) => b.name).join(' و');
+$('footPhone').textContent = BUSINESS.phone;
+$('footPhone').href = `tel:+${BUSINESS.countryCode}${BUSINESS.phone}`;
+
 /** اسم الفرع ونشاطه من القائمة المنسدلة نفسها. */
 const branchLabel = (id) => [...$('branch').options].find((o) => o.value === id && id)?.text ?? '';
 const branchName = (id) => branchLabel(id).split(' - ')[0];
 /** أعلى البطاقة: اسم المغسلة مع الفرع، وتحته نشاطه. */
 function drawBranch(id) {
   const [name, activity] = branchLabel(id).split(' - ');
-  $('brandLine').textContent = name ? `مغسلة النموذج - ${name}` : 'مغسلة النموذج';
+  $('brandLine').textContent = name ? `${BUSINESS.name} - ${name}` : BUSINESS.name;
   $('branchLine').textContent = activity ?? 'بطاقة العميل المميز';
 }
 

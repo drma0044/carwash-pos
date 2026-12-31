@@ -56,7 +56,7 @@ class DoorPosterPdf {
                 children: [
                   pw.Image(logo, width: 300),
                   pw.SizedBox(height: 18),
-                  ar('مغسلة النموذج - ${branch.nameAr}', 30),
+                  ar('${BusinessInfo.nameAr} - ${branch.nameAr}', 30),
                   pw.SizedBox(height: 8),
                   ar(branch.activityAr, 20, color: label, font: regular),
                 ],

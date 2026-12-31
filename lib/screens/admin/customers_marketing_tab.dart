@@ -130,8 +130,8 @@ class _CustomersMarketingTabState extends State<CustomersMarketingTab> {
         fileName: 'customers_${_branch.id}.csv',
         rows: rows,
         subject: tr(
-          'عملاء ${_branch.name} - Demo Car Wash',
-          '${_branch.name} customers - Demo Car Wash',
+          'عملاء ${_branch.name} - ${BusinessInfo.name}',
+          '${_branch.name} customers - ${BusinessInfo.name}',
         ),
       );
     } catch (e) {

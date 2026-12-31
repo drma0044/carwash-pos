@@ -1,3 +1,4 @@
+import { BUSINESS } from './business.js';
 import { ApiError, normalizeDigits } from './util.js';
 
 export const STARS_GOAL = 5;
@@ -17,25 +18,17 @@ export const COUNTRIES = [
 
 export const DEFAULT_SETTINGS = {
   cooldown_minutes: 60,
-  locations: {
-    north: {
-      latitude: 23.5880000,
-      longitude: 58.3829000,
-      text: 'مغسلة النموذج - فرع الشمال قريبة منك',
-    },
-    south: {
-      latitude: 23.6100000,
-      longitude: 58.5400000,
-      text: 'مغسلة النموذج - فرع الجنوب قريبة منك',
-    },
-  },
+  locations: Object.fromEntries(
+    Object.entries(BUSINESS.branches).map(([id, { name, latitude, longitude }]) => [
+      id, { latitude, longitude, text: `${BUSINESS.name} - ${name} قريبة منك` },
+    ]),
+  ),
 };
 
-/** أسماء الفروع ونشاطها — نفس قيم Branch في lib/core/app_constants.dart. عدّل المكانين معاً. */
-export const BRANCH_INFO = {
-  north: { name: 'فرع الشمال', activity: 'تنظيف و تلميع السيارات' },
-  south: { name: 'فرع الجنوب', activity: 'تلميع و تغيير زيوت السيارات' },
-};
+/** أسماء الفروع ونشاطها من `business.json` (عبر `node tools/configure.mjs`). */
+export const BRANCH_INFO = Object.fromEntries(
+  Object.entries(BUSINESS.branches).map(([id, { name, activity }]) => [id, { name, activity }]),
+);
 export const BRANCHES = Object.keys(BRANCH_INFO);
 
 /** بطاقة مستقلة لكل فرع: `vip_customers/{phone}_{branch}`. */

@@ -1,0 +1,36 @@
+{
+  "name": { "ar": "مغسلة النموذج", "en": "Demo Car Wash" },
+  "activity": { "ar": "تلميع و تغيير زيوت السيارات", "en": "Car Polishing & Oil Change" },
+  "countryCode": "968",
+  "phone": "90000001",
+  "registrationNumber": "0000000",
+  "branches": {
+    "north": {
+      "name": { "ar": "فرع الشمال", "en": "North Branch" },
+      "shortName": { "ar": "الشمال", "en": "North" },
+      "activity": { "ar": "تنظيف و تلميع السيارات", "en": "Car Cleaning & Polishing" },
+      "invoicePrefix": "NTH",
+      "location": { "latitude": 23.588, "longitude": 58.3829 }
+    },
+    "south": {
+      "name": { "ar": "فرع الجنوب", "en": "South Branch" },
+      "shortName": { "ar": "الجنوب", "en": "South" },
+      "activity": { "ar": "تلميع و تغيير زيوت السيارات", "en": "Car Polishing & Oil Change" },
+      "invoicePrefix": "STH",
+      "location": { "latitude": 23.61, "longitude": 58.54 }
+    }
+  },
+  "links": {
+    "loyaltyServer": "https://vip.your-subdomain.workers.dev",
+    "ratingPage": "https://your-project.web.app"
+  },
+  "firebaseWeb": {
+    "apiKey": "YOUR_API_KEY",
+    "authDomain": "your-project.firebaseapp.com",
+    "projectId": "your-project",
+    "storageBucket": "your-project.firebasestorage.app",
+    "messagingSenderId": "YOUR_SENDER_ID",
+    "appId": "YOUR_APP_ID"
+  },
+  "turnstileSiteKey": "1x00000000000000000000AA"
+}

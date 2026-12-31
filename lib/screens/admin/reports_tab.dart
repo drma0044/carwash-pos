@@ -216,7 +216,7 @@ class _ReportsTabState extends State<ReportsTab> {
       await CsvExporter.share(
         fileName: 'carwash_report_$stamp.csv',
         rows: rows,
-        subject: tr('تقرير مبيعات Demo Car Wash', 'Demo Car Wash sales report'),
+        subject: tr('تقرير مبيعات ${BusinessInfo.nameAr}', '${BusinessInfo.nameEn} sales report'),
       );
     } catch (e) {
       if (mounted) {

@@ -1,5 +1,6 @@
 import 'package:carwash_pos/core/app_constants.dart';
 import 'package:carwash_pos/core/app_settings.dart';
+import 'package:carwash_pos/core/business_config.dart';
 import 'package:carwash_pos/models/app_enums.dart';
 import 'package:carwash_pos/models/customer_model.dart';
 import 'package:carwash_pos/models/invoice_model.dart';
@@ -92,23 +93,23 @@ void main() {
 
   test('labels follow the selected language', () {
     AppSettings.instance.debugSet(language: AppLanguage.english);
-    expect(Branch.north.name, 'North Branch');
+    expect(Branch.north.name, BusinessConfig.northNameEn);
     expect(VehicleType.pickup4x4.label, 'Large car (4x4 / SUV)');
     expect(VehicleType.saloon.shortLabel, 'Small car');
     expect(PaymentMethod.cash.label, 'Cash');
     AppSettings.instance.debugSet(language: AppLanguage.arabic);
-    expect(Branch.north.name, 'فرع الشمال');
+    expect(Branch.north.name, BusinessConfig.northNameAr);
     expect(PaymentMethod.cash.label, 'كاش');
     // أسماء الـ PDF ثابتة بالعربية مهما كانت لغة الواجهة
     AppSettings.instance.debugSet(language: AppLanguage.english);
-    expect(Branch.arabicName('south'), 'فرع الجنوب');
+    expect(Branch.arabicName('south'), BusinessConfig.southNameAr);
     expect(VehicleType.saloon.labelAr, 'سيارة صالون');
     AppSettings.instance.debugSet(language: AppLanguage.arabic);
   });
 
   test('InvoiceModel numbering, mapping and display helpers', () {
-    expect(InvoiceModel.formatInvoiceNumber(Branch.north, 7), 'NTH-000007');
-    expect(InvoiceModel.formatInvoiceNumber(Branch.south, 123456), 'STH-123456');
+    expect(InvoiceModel.formatInvoiceNumber(Branch.north, 7), '${BusinessConfig.northInvoicePrefix}-000007');
+    expect(InvoiceModel.formatInvoiceNumber(Branch.south, 123456), '${BusinessConfig.southInvoicePrefix}-123456');
 
     final created = DateTime(2026, 11, 9, 10, 15);
     final invoice = InvoiceModel(
@@ -141,7 +142,7 @@ void main() {
     expect(copy.createdAt, created);
     expect(copy.carDisplay, '12345 أ ب');
     expect(copy.servicesSummary, 'غسيل خارجي، تلميع المحرك');
-    expect(copy.branchName, 'فرع الشمال');
+    expect(copy.branchName, BusinessConfig.northNameAr);
     expect(copy.pdfFileName, 'Invoice_NTH-000001.pdf');
     expect(copy.whatsappStatus, WhatsAppStatus.pending);
   });
@@ -330,9 +331,9 @@ void main() {
   });
 
   test('business activity name follows the branch', () {
-    expect(Branch.north.activityAr, 'تنظيف و تلميع السيارات');
-    expect(Branch.south.activityAr, 'تلميع و تغيير زيوت السيارات');
-    expect(BusinessInfo.activityArFor('north'), 'تنظيف و تلميع السيارات');
+    expect(Branch.north.activityAr, BusinessConfig.northActivityAr);
+    expect(Branch.south.activityAr, BusinessConfig.southActivityAr);
+    expect(BusinessInfo.activityArFor('north'), BusinessConfig.northActivityAr);
   });
 
   test('invoice keeps who opened the order and who paid', () {
@@ -361,10 +362,10 @@ void main() {
       carNumbers: ['5555', '6666 ب'],
       employeeName: 'أحمد',
     );
-    expect(message, contains('تلميع و تغيير زيوت السيارات'));
+    expect(message, contains(BusinessConfig.southActivityAr));
     expect(message, contains('5555، 6666 ب'));
     final link = Uri.parse(message.split('\n').last);
-    expect(link.host, 'your-project.web.app');
+    expect(link.host, Uri.parse(BusinessConfig.ratingPage).host);
     expect(link.queryParameters['b'], 'south');
     expect(link.queryParameters['o'], 'ord1');
     expect(link.queryParameters['p'], '96890000000');

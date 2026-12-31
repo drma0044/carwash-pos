@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:carwash_pos/core/app_constants.dart';
 import 'package:carwash_pos/core/app_settings.dart';
 import 'package:carwash_pos/core/app_theme.dart';
+import 'package:carwash_pos/core/business_config.dart';
 import 'package:carwash_pos/models/app_enums.dart';
 import 'package:carwash_pos/models/user_model.dart';
 import 'package:carwash_pos/models/vip_customer_model.dart';
@@ -162,7 +163,7 @@ void main() {
     expect(find.text('في المحفظة'), findsOneWidget);
     expect(find.text('لم تُضف بعد'), findsOneWidget);
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
-    final south = find.widgetWithText(FilterChip, 'فرع الجنوب');
+    final south = find.widgetWithText(FilterChip, BusinessConfig.southNameAr);
     await tester.tap(south);
     await tester.pump();
     expect(find.text('سعيد'), findsNothing);
@@ -261,8 +262,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Ahmed'));
     await tester.pumpAndSettle();
-    expect(find.text('مغسلة النموذج - فرع الجنوب'), findsOneWidget);
-    expect(find.text('تلميع و تغيير زيوت السيارات'), findsOneWidget);
+    expect(find.text('${BusinessConfig.nameAr} - ${BusinessConfig.southNameAr}'), findsOneWidget);
+    expect(find.text(BusinessConfig.southActivityAr), findsOneWidget);
     final delete = find.byKey(const ValueKey('vip_delete_card'));
     await tester.ensureVisible(delete);
     await tester.tap(delete);

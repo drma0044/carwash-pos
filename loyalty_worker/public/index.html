@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>بطاقة مغسلة النموذج</title>
-  <meta name="description" content="اجمع 5 نجوم واحصل على غسلة مجانية من مغسلة النموذج.">
+  <title>بطاقة الولاء</title>
+  <meta name="description" content="اجمع 5 نجوم واحصل على غسلة مجانية.">
   <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="noindex">
@@ -21,7 +21,7 @@
 
     <section class="pass wait" id="pass" aria-label="بطاقة الولاء">
       <header>
-        <div class="brand"><span id="brandLine">مغسلة النموذج</span><small id="branchLine">بطاقة العميل المميز</small></div>
+        <div class="brand"><span id="brandLine"></span><small id="branchLine">بطاقة العميل المميز</small></div>
         <dl class="count"><dt>النجوم</dt><dd id="count">0 / 5</dd></dl>
       </header>
       <img class="car" src="/img/car.png" width="800" height="188" alt="">
@@ -43,8 +43,6 @@
       <label for="branch">الفرع</label>
       <select id="branch">
         <option value="" hidden>اختر الفرع</option>
-        <option value="north">فرع الشمال - تنظيف و تلميع السيارات</option>
-        <option value="south">فرع الجنوب - تلميع و تغيير زيوت السيارات</option>
       </select>
     </div>
 
@@ -70,7 +68,7 @@
     <button class="btn plain" id="retry" type="button" hidden>حاول مرة أخرى</button>
     <p class="note" id="note" hidden></p>
   </main>
-  <footer>فرع الشمال وفرع الجنوب <a href="tel:+96890000001">90000001</a></footer>
+  <footer><span id="footBranches"></span> <a id="footPhone"></a></footer>
   <script src="/app.js" type="module"></script>
 </body>
 </html>

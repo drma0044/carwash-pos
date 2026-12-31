@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { BUSINESS } from '../src/business.js';
 import {
   DEFAULT_SETTINGS, decideScan, mergeSettings, normalizeName, normalizePhone, validateSettings,
 } from '../src/loyalty.js';
@@ -53,8 +54,8 @@ test('pass content follows the balance', () => {
   assert.equal(pass({ stars_count: 2 }).primaryFields[0].value, '★★☆☆☆');
   assert.equal(pass({ stars_count: 5, has_free_wash: true }).secondaryFields[1].value, 'مبروك! لديك غسلة مجانية جاهزة');
   assert.deepEqual(pass({ stars_count: 0 }).locations.map((l) => l.relevantText), [DEFAULT_SETTINGS.locations.south.text]);
-  assert.equal(pass({ stars_count: 0 }).primaryFields[0].label, 'تلميع و تغيير زيوت السيارات');
-  assert.equal(pass({ stars_count: 0 }).logoText, 'مغسلة النموذج - فرع الجنوب');
+  assert.equal(pass({ stars_count: 0 }).primaryFields[0].label, BUSINESS.branches.south.activity);
+  assert.equal(pass({ stars_count: 0 }).logoText, `${BUSINESS.name} - ${BUSINESS.branches.south.name}`);
 });
 
 test('settings validation', () => {

@@ -45,6 +45,7 @@ Cashier app ────────────┤
 | `loyalty_worker/` | Staff sign-in, loyalty API and customer pages |
 | `rating_web/` | Rating page |
 | `firestore.rules` | Database access rules |
+| `business.json`, `tools/` | Business details and the script that applies them |
 
 ## Setup
 
@@ -55,18 +56,13 @@ You need Flutter 3.35.2, Node.js 22, the Firebase CLI, and accounts on Firebase,
    dart pub global activate flutterfire_cli
    flutterfire configure --platforms=android
    ```
-2. **Replace the placeholders:**
+2. **Enter your business details once** in `business.json`: name, phone, branches, map locations, links, Firebase web settings and Turnstile site key. Then run:
+   ```bash
+   node tools/configure.mjs
+   ```
+   The script checks the values and copies them to the app, the loyalty server and the web pages. Run it again after every change. Replace `assets/images/logo.png` and the images in `loyalty_worker/public/img/` and `rating_web/` with your own.
 
-   | File | What to change |
-   |---|---|
-   | `lib/core/app_constants.dart` | Business name, phone, registration number, branches, links |
-   | `lib/services/thank_you_message.dart` | Rating page link |
-   | `loyalty_worker/wrangler.jsonc` | Project ID, Worker address, Turnstile site key |
-   | `loyalty_worker/src/loyalty.js`, `src/wallet.js`, `public/index.html`, `public/app.js` | Branches, map locations, name and phone |
-   | `rating_web/index.html` | Firebase web settings, name and phone |
-   | `firebase.json` | Address of the `/vip` redirect |
-
-   The demo branches are `north` and `south`. If you rename them, change them everywhere, including `firestore.rules`.
+   The system has two branches with the fixed IDs `north` and `south`. Change their names freely, but keep the IDs.
 3. **Deploy the rules and the rating page:**
    ```bash
    firebase deploy --only firestore:rules,hosting
@@ -106,7 +102,7 @@ cd loyalty_worker && npm test            # needs the Firebase CLI and Java 25 or
 - Phone numbers are not verified by SMS.
 - A star is not linked to an invoice. Each one is recorded with the employee and branch.
 - The app uses Omani rials. Loyalty sign-up accepts mobile numbers from the six GCC countries.
-- Business details are repeated in several files. Moving them into one place would be a good first contribution.
+- The system is built for exactly two branches. Supporting any number would be a useful contribution.
 
 ## Contributing and license
 

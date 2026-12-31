@@ -107,7 +107,7 @@ class LoyaltyPassCard extends StatelessWidget {
                   children: [
                     Text(
                       [
-                        tr('مغسلة النموذج', BusinessInfo.nameEn),
+                        BusinessInfo.name,
                         ?Branch.tryParse(branchId)?.name,
                       ].join(' - '),
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: text),

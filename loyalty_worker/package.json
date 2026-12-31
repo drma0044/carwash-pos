@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:unit": "node --test test/unit.test.js test/create-admin.test.js",
+    "test:unit": "node --test test/unit.test.js test/create-admin.test.js test/configure.test.js",
     "test": "firebase emulators:exec --only firestore --project demo-carwash --config firebase.test.json \"node --test\"",
     "preview": "firebase emulators:exec --only firestore --project demo-carwash --config firebase.test.json \"node dev/preview.mjs\"",
     "build": "wrangler deploy --dry-run --outdir .wrangler/dry",

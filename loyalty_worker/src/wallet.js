@@ -1,3 +1,4 @@
+import { BUSINESS } from './business.js';
 import { BRANCH_INFO, STARS_GOAL } from './loyalty.js';
 
 const API = 'https://api.walletwallet.dev/api/passes';
@@ -16,7 +17,7 @@ export function walletNotice(count = 0) {
 export function buildPass(customer, settings, origin) {
   const branch = BRANCH_INFO[customer.branch_id];
   const location = settings.locations[customer.branch_id];
-  const title = `مغسلة النموذج - ${branch.name}`;
+  const title = `${BUSINESS.name} - ${branch.name}`;
   const cardUrl = `${origin}/card?branch=${customer.branch_id}`;
   const stars = customer.stars_count ?? 0;
   const free = customer.has_free_wash === true;
@@ -50,7 +51,7 @@ export function buildPass(customer, settings, origin) {
     ],
     backFields: [
       { label: 'الفرع', value: `${branch.name} - ${branch.activity}` },
-      { label: 'هاتف الفرعين', value: '90000001' },
+      { label: 'هاتف الفرعين', value: BUSINESS.phone },
       { label: 'رابط بطاقتك', value: cardUrl },
     ],
     locations: [{
