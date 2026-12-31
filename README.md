@@ -1,0 +1,106 @@
+# Carwash POS
+
+[العربية](README.ar.md)
+
+An open-source point of sale and loyalty system for car washes. It is Arabic-first, right-to-left, and also available in English.
+
+## What it does
+
+**Cashier app (Android, Flutter)**
+- Orders with several cars, two vehicle sizes, discounts and tax
+- PDF invoices in Arabic, shared through the WhatsApp app already installed on the phone
+- Separate prices and invoice numbers for each branch
+- Reports with CSV export, customer list, customer ratings, and a trash with restore
+- Staff sign in with a PIN. Each employee is tied to one phone, and an admin can release or block it
+
+**Loyalty cards (Cloudflare Worker)**
+- Customers join from a QR code at the door and add the card to Apple Wallet or Google Wallet
+- Each visit adds one star when the customer scans the cashier's code, which changes every 30 seconds
+- Five stars earn a free wash
+
+**Rating page** (Firebase Hosting): a short form customers open from a link.
+
+## How it fits together
+
+```
+Customer phone ──► Cloudflare Worker ──► WalletWallet API (wallet passes)
+                        │
+Cashier app ────────────┤
+                        ├──► Firestore
+                        └──► FCM (staff notifications)
+```
+
+| Path | Contents |
+|---|---|
+| `lib/`, `test/`, `android/` | Cashier and admin app |
+| `loyalty_worker/` | Staff sign-in, loyalty API and customer pages |
+| `rating_web/` | Rating page |
+| `firestore.rules` | Database access rules |
+
+## Setup
+
+You need Flutter 3.35.2, Node.js 22, the Firebase CLI, and accounts on Firebase, Cloudflare and [WalletWallet](https://walletwallet.dev).
+
+1. **Create a Firebase project** with a Firestore database, then connect the app:
+   ```bash
+   dart pub global activate flutterfire_cli
+   flutterfire configure --platforms=android
+   ```
+2. **Replace the placeholders:**
+
+   | File | What to change |
+   |---|---|
+   | `lib/core/app_constants.dart` | Business name, phone, registration number, branches, links |
+   | `lib/services/thank_you_message.dart` | Rating page link |
+   | `loyalty_worker/wrangler.jsonc` | Project ID, Worker address, Turnstile site key |
+   | `loyalty_worker/src/loyalty.js`, `src/wallet.js`, `public/index.html`, `public/app.js` | Branches, map locations, name and phone |
+   | `rating_web/index.html` | Firebase web settings, name and phone |
+   | `firebase.json` | Address of the `/vip` redirect |
+
+   The demo branches are `north` and `south`. If you rename them, change them everywhere, including `firestore.rules`.
+3. **Deploy the rules and the rating page:**
+   ```bash
+   firebase deploy --only firestore:rules,hosting
+   ```
+4. **Create the first admin.** Download a service account key from Firebase and keep it outside this folder:
+   ```bash
+   cd loyalty_worker
+   npm install
+   npm run create-admin -- /path/to/service-account.json
+   ```
+5. **Deploy the Worker:**
+   ```bash
+   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT
+   npx wrangler secret put WALLETWALLET_API_KEY
+   npx wrangler secret put TURNSTILE_SECRET
+   npx wrangler deploy
+   ```
+6. **Run the app:**
+   ```bash
+   flutter pub get
+   flutter run
+   ```
+
+Before you distribute an APK, add your own signing key in `android/app/build.gradle.kts`. The project uses the debug key.
+
+## Tests
+
+```bash
+flutter analyze && flutter test
+cd loyalty_worker && npm run test:unit   # no emulator needed
+cd loyalty_worker && npm test            # needs the Firebase CLI and Java
+```
+
+## Known limits
+
+- PINs have four digits and are stored as plain text. Only admins can read them through the rules, and the server limits wrong attempts.
+- Phone numbers are not verified by SMS.
+- A star is not linked to an invoice. Each one is recorded with the employee and branch.
+- The app uses Omani rials. Loyalty sign-up accepts mobile numbers from the six GCC countries.
+- Business details are repeated in several files. Moving them into one place would be a good first contribution.
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+The code is under the [MIT License](LICENSE). The IBM Plex Sans Arabic and Tajawal fonts are under the SIL Open Font License, included in `assets/fonts/`.

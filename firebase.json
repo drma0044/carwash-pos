@@ -1,0 +1,23 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "location": "me-central1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "rating_web",
+    "ignore": [
+      "firebase.json",
+      "**/.*"
+    ],
+    "cleanUrls": true,
+    "redirects": [
+      {
+        "source": "/vip",
+        "destination": "https://vip.your-subdomain.workers.dev/",
+        "type": 302
+      }
+    ]
+  }
+}

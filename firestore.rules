@@ -1,0 +1,180 @@
+rules_version = '2';
+
+// قواعد أمان Cloud Firestore لنظام Carwash POS
+//
+// لا وصول إلا بجلسة موظف أو أدمن من خادم الولاء (بعد PIN صحيح).
+// الدخول المجهول لا يقرأ شيئاً، ورموز الـ PIN يقرؤها الأدمن فقط.
+//
+// النشر:  firebase deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // الدور يُختم في الجلسة من خادم الولاء بعد التحقق من الـ PIN
+    // والجلسة تبقى فعالة ما دام مستندها موجوداً (إدارة الأجهزة تحذفه عند الحظر أو إزالة التسجيل)
+    function liveSession() {
+      return 'staff_' + get(/databases/$(database)/documents/staff_devices/$(request.auth.token.device_id)).data.user_id
+        == request.auth.uid;
+    }
+
+    function isStaff() {
+      return request.auth != null && request.auth.token.get('role', '') in ['admin', 'employee']
+        && liveSession();
+    }
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('role', '') == 'admin' && liveSession();
+    }
+
+    function validBranch(branchId) {
+      return branchId in ['north', 'south'];
+    }
+
+    // المستخدمون ورموز الدخول
+    match /users/{userId} {
+      // الموظف يقرأ حسابه فقط (لمراقبة الجلسة)
+      allow get: if isAdmin() || (isStaff() && request.auth.uid == 'staff_' + userId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.pin is string
+        && request.resource.data.pin.matches('^[0-9]{4}$')
+        && request.resource.data.role in ['admin', 'employee']
+        && (request.resource.data.branch == 'all' || validBranch(request.resource.data.branch));
+      // حسابات الأدمن محمية من الحذف (تُحذف من لوحة Firebase فقط)
+      allow delete: if isAdmin() && resource.data.role != 'admin';
+    }
+
+    // الخدمات والأسعار: كل خدمة لفرع واحد، بسعر للصغيرة و/أو الكبيرة (null = غير متوفرة)
+    function validPrice(value) {
+      return value == null || (value is number && value >= 0);
+    }
+
+    match /services/{serviceId} {
+      allow read: if isStaff();
+      allow create, update: if isAdmin()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && validBranch(request.resource.data.branch_id)
+        && validPrice(request.resource.data.get('price_saloon', null))
+        && validPrice(request.resource.data.get('price_pickup', null))
+        && (request.resource.data.get('price_saloon', null) != null
+            || request.resource.data.get('price_pickup', null) != null);
+      allow delete: if isAdmin();
+    }
+
+    // قاعدة بيانات العملاء الموحدة لكل الفروع: customers/{phone}
+    // (القراءة لا تعتمد على معرّف المستند حتى تعمل قوائم العملاء والبحث)
+    match /customers/{customerId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && validBranch(request.resource.data.branch_id)
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[0-9]{8,15}$')
+        && (customerId == request.resource.data.phone
+            || customerId == request.resource.data.branch_id + '_' + request.resource.data.phone);
+      allow delete: if isAdmin();
+    }
+
+    // تقييمات العملاء من صفحة الويب (your-project.web.app): إنشاء فقط بدون تسجيل دخول،
+    // تقييم واحد لكل طلب (لا تعديل). القراءة والحذف من التطبيق فقط.
+    match /ratings/{ratingId} {
+      allow read, delete: if isAdmin();
+      allow update: if false;
+      allow create: if request.resource.data.keys().hasOnly([
+            'branch_id', 'order_id', 'phone', 'car_numbers', 'employee_name',
+            'stars', 'tags', 'comment', 'source', 'created_at'])
+        && validBranch(request.resource.data.branch_id)
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.car_numbers is string
+        && request.resource.data.car_numbers.size() > 0
+        && request.resource.data.car_numbers.size() <= 80
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && request.resource.data.order_id is string && request.resource.data.order_id.size() <= 60
+        && request.resource.data.employee_name is string
+        && request.resource.data.employee_name.size() <= 60
+        && request.resource.data.comment is string && request.resource.data.comment.size() <= 1000
+        && request.resource.data.tags is list && request.resource.data.tags.size() <= 6
+        && request.resource.data.created_at == request.time;
+    }
+
+    // سلة المحذوفات: نسخة كاملة من المستند المحذوف ومساره الأصلي للاستعادة
+    match /trash/{itemId} {
+      allow read, delete: if isAdmin();
+      // الموظف يلغي الطلبات فقط؛ بقية الحذف للأدمن
+      allow create: if (isAdmin() || (isStaff() && request.resource.data.type == 'order'))
+        && request.resource.data.type in ['service', 'invoice', 'user', 'order']
+        && request.resource.data.path is string
+        && request.resource.data.data is map;
+      allow update: if false;
+    }
+
+    // الإعدادات: settings/whatsapp_api و settings/app_meta
+    match /settings/{docId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    // بيانات الفروع (عداد الفواتير)
+    match /branches/{branchId} {
+      allow read, write: if isStaff() && validBranch(branchId);
+
+      // الفواتير: لا يُعدل منها إلا حالة إرسال الواتساب، والحذف من الأدمن فقط (تُنقل لسلة المحذوفات)
+      match /invoices/{invoiceId} {
+        allow read: if isStaff() && validBranch(branchId);
+        allow create: if isStaff() && validBranch(branchId)
+          && request.resource.data.branch_id == branchId
+          && request.resource.data.total_amount is number
+          && request.resource.data.services_list is list
+          && request.resource.data.services_list.size() > 0;
+        allow update: if isStaff()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'whatsapp_status', 'whatsapp_error', 'whatsapp_sent_at', 'whatsapp_attempts',
+            // نقل فواتير الموظف المحذوف نهائياً إلى الأدمن
+            'employee_id', 'employee_name', 'employee_name_en',
+            'paid_by_id', 'paid_by_name', 'created_by_id', 'created_by_name'
+          ]);
+        allow delete: if isAdmin();
+      }
+
+      // الطلبات الحالية (غير المدفوعة) — تتحول إلى فاتورة عند الدفع
+      match /orders/{orderId} {
+        allow read, delete: if isStaff() && validBranch(branchId);
+        allow create, update: if isStaff() && validBranch(branchId)
+          && request.resource.data.branch_id == branchId
+          && request.resource.data.items is list
+          && request.resource.data.items.size() > 0
+          && request.resource.data.status in ['pending', 'completed', 'open', 'paid'];
+      }
+
+      // العملاء (المسار القديم) — قراءة فقط للترحيل إلى customers/
+      match /customers/{phone} {
+        allow read: if isStaff() && validBranch(branchId);
+      }
+    }
+
+    // ---------------------------------------------------------------- الولاء
+    // الكتابة من خادم الولاء فقط (حساب خدمة يتجاوز القواعد).
+    // dynamic_qr_tokens و loyalty_private و staff_phones و device_owners و recovery_links
+    // و vip_devices و rate_limits بلا قاعدة = ممنوعة تماماً على التطبيق والمتصفح.
+
+    // الجهاز يراقب جلسته فقط: حذف المستند يعني أن الإدارة أنهت الجلسة أو حظرت الهاتف
+    match /staff_devices/{deviceId} {
+      allow get: if request.auth != null && request.auth.token.get('device_id', '') == deviceId;
+    }
+    match /vip_customers/{phone} {
+      allow read: if isStaff();
+      match /history/{eventId} {
+        allow read: if isAdmin();
+      }
+    }
+    match /qr_results/{deviceId} {
+      allow read: if isStaff();
+    }
+    match /staff_notifications/{id} {
+      allow read: if isStaff();
+    }
+  }
+}

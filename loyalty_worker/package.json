@@ -1,0 +1,17 @@
+{
+  "name": "carwash-loyalty-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --test test/unit.test.js test/create-admin.test.js",
+    "test": "firebase emulators:exec --only firestore --project demo-carwash --config firebase.test.json \"node --test\"",
+    "preview": "firebase emulators:exec --only firestore --project demo-carwash --config firebase.test.json \"node dev/preview.mjs\"",
+    "build": "wrangler deploy --dry-run --outdir .wrangler/dry",
+    "dev": "wrangler dev",
+    "create-admin": "node scripts/create-admin.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "license": "MIT"
+}

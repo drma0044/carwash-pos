@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7 (قبل الأيقونات التكيفية): نفس الأيقونة للمظهرين -->
+<resources>
+    <item name="ic_launcher_light" type="mipmap">@mipmap/ic_launcher</item>
+    <item name="ic_launcher_dark" type="mipmap">@mipmap/ic_launcher</item>
+</resources>

@@ -1,0 +1,20 @@
+/* هوية المغسلة — نفس قيم lib/core/app_theme.dart (AppColors). عدّل المكانين معاً. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f8, #0e1116);
+  --surface: light-dark(#f0f2f5, #161a21);
+  --card: light-dark(#ffffff, #1b2029);
+  --border: light-dark(#e3e7ed, #2a313d);
+  --text: light-dark(#111827, #f3f4f6);
+  --text-2: light-dark(#5b6475, #a8b0be);
+  --emerald: light-dark(#059669, #34d399);
+  --on-emerald: light-dark(#ffffff, #06281d);
+  --danger: light-dark(#dc2626, #f87171);
+  /* بطاقة الولاء: داكنة دائماً مثل البطاقة في المحفظة */
+  --pass: #0e1116;
+  --pass-text: #f3f4f6;
+  --pass-label: #a8b0be;
+  --gold: #f4c51f;
+  --star-off: #343b48;
+  --font: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

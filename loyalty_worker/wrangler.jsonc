@@ -1,0 +1,19 @@
+{
+  "name": "vip",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // صفحات العميل: كل المسارات تفتح index.html، و /api للخادم
+  "assets": {
+    "directory": "public",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // إعادة مزامنة البطاقات والإشعارات المتعثرة + تنظيف المنتهي
+  "triggers": { "crons": ["* * * * *"] },
+  // PUBLIC_ORIGIN: رابط الـ Worker النهائي (يُضبط عند النشر، وتستخدمه المهمة الدورية)
+  // TURNSTILE_SITE_KEY: القيمة الحالية مفتاح تجريبي ينجح دائماً. استبدله بمفتاحك قبل التشغيل الفعلي.
+  "vars": { "REQUIRE_PHONE_ID": "true", "FIREBASE_PROJECT_ID": "your-project", "PUBLIC_ORIGIN": "https://vip.your-subdomain.workers.dev", "TURNSTILE_SITE_KEY": "1x00000000000000000000AA" }
+  // الأسرار (wrangler secret put): FIREBASE_SERVICE_ACCOUNT, WALLETWALLET_API_KEY,
+  // TURNSTILE_SECRET
+}

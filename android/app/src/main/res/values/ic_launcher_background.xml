@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0A0A0A</color>
+    <!-- أيقونة المظهر الفاتح (خلفية بيضاء) والداكن (خلفية سوداء) -->
+    <color name="ic_launcher_background_light">#FFFFFF</color>
+    <color name="ic_launcher_background_dark">#000000</color>
+</resources>

@@ -1,0 +1,69 @@
+name: carwash_pos
+description: "Open-source point of sale and loyalty system for car washes (Flutter + Firebase)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # دعم اللغة العربية واتجاه RTL في عناصر Material (منتقي التاريخ، الحوارات...)
+  flutter_localizations:
+    sdk: flutter
+
+  # Firebase
+  firebase_core: ^5.1.0
+  cloud_firestore: ^7.1.0
+  firebase_auth: ^7.0.1 # دخول مجهول (Anonymous) لتأمين قاعدة البيانات بقواعد firestore.rules
+
+  # توليد فاتورة PDF بالعربية + معاينتها ومشاركتها
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  # تثبيت مؤقت: image 4.11.0 يستدعي دالة غير موجودة في archive 4.0.x الذي يفرضه pdf 3.12
+  # (pdf 3.13+ يتطلب Dart 3.12). يمكن إزالة هذا السطر عند الترقية إلى Flutter أحدث.
+  image: '>=4.10.2 <4.11.0'
+  # ترتيب وتشكيل النص العربي داخل الـ PDF (نفس المكتبة التي يعتمد عليها pdf)
+  bidi: ^2.0.13
+
+  # الاتصال ببوابة واتساب (UltraMsg HTTP API)
+  http: ^1.6.0
+
+  # أدوات مساعدة
+  intl: ^0.20.2
+  share_plus: ^12.0.2 # مشاركة ملف CSV للعملاء والتقارير
+  path_provider: ^2.1.5
+  shared_preferences: ^2.5.5 # حفظ اللغة والمظهر على الجهاز
+  image_picker: ^1.2.2
+  firebase_messaging: ^17.0.1
+  qr_flutter: ^4.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/logo.png
+
+  # IBM Plex Sans Arabic: خط الواجهات (عربي + إنجليزي) — Tajawal: خط فاتورة الـ PDF
+  fonts:
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf
+        - asset: assets/fonts/Tajawal-Bold.ttf
+          weight: 700

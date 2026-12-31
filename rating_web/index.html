@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E1116" />
+  <title>قيّم خدمتنا — Demo Car Wash</title>
+  <link rel="icon" href="car.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0E1116;
+      --card: #161A21;
+      --card-2: #1B2029;
+      --border: #2A313D;
+      --text: #F3F4F6;
+      --muted: #A8B0BE;
+      --emerald: #34D399;
+      --emerald-deep: #0F3B2E;
+      --gold: #F4C51F;
+      --gold-deep: #3A2F12;
+      --danger: #F87171;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 500px at 50% -10%, rgba(244,197,31,.10), transparent 60%),
+        radial-gradient(900px 500px at 100% 110%, rgba(52,211,153,.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+    }
+    main { width: 100%; max-width: 460px; }
+    header { text-align: center; padding: 18px 0 10px; }
+    header img { width: 210px; max-width: 70%; height: auto; display: block; margin: 0 auto 8px; }
+    header h1 { margin: 0; font-size: 26px; letter-spacing: .5px; direction: ltr; }
+    header p { margin: 4px 0 0; color: var(--gold); font-weight: 600; font-size: 15px; }
+    .card {
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 18px;
+      margin-top: 14px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    h2 { margin: 0 0 6px; font-size: 20px; text-align: center; }
+    .sub { margin: 0 0 14px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .chips-info { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 6px; }
+    .info {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--gold-deep); color: var(--gold);
+      border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px;
+    }
+    .stars { display: flex; justify-content: center; gap: 6px; margin: 14px 0 4px; direction: ltr; }
+    .star {
+      background: none; border: 0; cursor: pointer; padding: 2px;
+      font-size: 44px; line-height: 1; color: #343B48;
+      transition: transform .15s ease, color .15s ease;
+    }
+    .star.on { color: var(--gold); text-shadow: 0 0 18px rgba(242,193,78,.45); }
+    .star:active { transform: scale(.88); }
+    .star-label { text-align: center; color: var(--gold); font-weight: 700; min-height: 24px; }
+    .label { font-weight: 700; margin: 18px 0 10px; font-size: 15px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      border: 1px solid var(--border); background: #161A21; color: var(--text);
+      border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 14px; cursor: pointer;
+    }
+    .tag.on { background: var(--emerald-deep); border-color: var(--emerald); color: #A7F3D0; font-weight: 700; }
+    textarea, input, select {
+      width: 100%; font: inherit; color: var(--text);
+      background: #0E1116; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; outline: none; font-size: 15px;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    textarea:focus, input:focus, select:focus { border-color: var(--emerald); }
+    .field { margin-top: 12px; }
+    .field label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+    .btn {
+      width: 100%; margin-top: 18px; border: 0; border-radius: 16px;
+      padding: 15px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+      color: #06281D; background: var(--emerald);
+      box-shadow: 0 10px 24px rgba(16,185,129,.28);
+    }
+    .btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+    .err { color: var(--danger); text-align: center; margin-top: 10px; min-height: 20px; font-size: 14px; }
+    .done { text-align: center; padding: 18px 6px; }
+    .done .big { font-size: 64px; }
+    .done h2 { margin-top: 6px; }
+    .hidden { display: none !important; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="car.png" alt="Demo Car Wash" />
+      <h1>Demo Car Wash</h1>
+      <p id="activity">تنظيف و تلميع السيارات</p>
+    </header>
+
+    <section class="card" id="formCard">
+      <h2>رأيكم يهمنا ⭐</h2>
+      <p class="sub">قيّم مستوى الخدمة بضغطة واحدة — شكراً لوقتكم.</p>
+      <div class="chips-info" id="orderInfo"></div>
+
+      <!-- يظهر عند فتح الرابط بدون بيانات الطلب -->
+      <div id="manual" class="hidden">
+        <div class="field">
+          <label for="branch">الفرع</label>
+          <select id="branch">
+            <option value="north">فرع الشمال - تنظيف و تلميع السيارات</option>
+            <option value="south">فرع الجنوب - تلميع و تغيير زيوت السيارات</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="car">رقم السيارة</label>
+          <input id="car" inputmode="numeric" placeholder="مثال: 12345" maxlength="40" />
+        </div>
+      </div>
+
+      <div class="stars" id="stars" role="radiogroup" aria-label="التقييم"></div>
+      <div class="star-label" id="starLabel"></div>
+
+      <div class="label">ما الذي أعجبك؟</div>
+      <div class="tags" id="tags"></div>
+
+      <div class="field">
+        <label for="comment">ملاحظات أو اقتراحات (اختياري)</label>
+        <textarea id="comment" maxlength="1000" placeholder="اكتب ملاحظتك هنا..."></textarea>
+      </div>
+
+      <button class="btn" id="submit" disabled>إرسال التقييم</button>
+      <div class="err" id="err"></div>
+    </section>
+
+    <section class="card done hidden" id="doneCard">
+      <div class="big">💚</div>
+      <h2 id="doneTitle">شكراً لتقييمكم!</h2>
+      <p class="sub" id="doneText">وصلنا تقييمكم، ونسعد بخدمتكم دائماً.</p>
+    </section>
+
+    <footer>Demo Car Wash • 90000001</footer>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, addDoc, collection, serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "YOUR_API_KEY",
+      authDomain: "your-project.firebaseapp.com",
+      projectId: "your-project",
+      storageBucket: "your-project.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID",
+    });
+    const db = getFirestore(app);
+
+    const ACTIVITY = {
+      north: "تنظيف و تلميع السيارات",
+      south: "تلميع و تغيير زيوت السيارات",
+    };
+    const TAGS = ["سرعة الإنجاز", "نظافة ممتازة", "تعامل راقي", "السعر", "أخرى"];
+    const LABELS = ["", "سيئ 😞", "مقبول 😐", "جيد 🙂", "جيد جداً 😃", "ممتاز 🤩"];
+
+    const q = new URLSearchParams(location.search);
+    const clean = (v, max) => (v || "").toString().trim().slice(0, max);
+    const params = {
+      branch: ["north", "south"].includes(q.get("b")) ? q.get("b") : "",
+      orderId: clean(q.get("o"), 60).replace(/[^A-Za-z0-9_-]/g, ""),
+      phone: clean(q.get("p"), 20).replace(/\D/g, ""),
+      cars: clean(q.get("c"), 80),
+      employee: clean(q.get("e"), 60),
+    };
+    const hasOrder = Boolean(params.branch && params.cars);
+
+    const $ = (id) => document.getElementById(id);
+    let stars = 0;
+    const tags = new Set();
+
+    // بيانات الطلب أو الإدخال اليدوي
+    if (hasOrder) {
+      $("activity").textContent = ACTIVITY[params.branch];
+      $("orderInfo").innerHTML =
+        `<span class="info">🚗 ${escapeHtml(params.cars)}</span>` +
+        (params.employee ? `<span class="info">👤 ${escapeHtml(params.employee)}</span>` : "");
+    } else {
+      $("manual").classList.remove("hidden");
+      if (params.branch) $("branch").value = params.branch;
+      $("branch").addEventListener("change", () => ($("activity").textContent = ACTIVITY[$("branch").value]));
+      $("activity").textContent = ACTIVITY[$("branch").value];
+    }
+
+    // النجوم
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement("button");
+      b.className = "star";
+      b.type = "button";
+      b.textContent = "★";
+      b.setAttribute("aria-label", `${i} نجوم`);
+      b.addEventListener("click", () => setStars(i));
+      $("stars").appendChild(b);
+    }
+    function setStars(n) {
+      stars = n;
+      [...$("stars").children].forEach((el, i) => el.classList.toggle("on", i < n));
+      $("starLabel").textContent = LABELS[n];
+      $("submit").disabled = false;
+      $("err").textContent = "";
+    }
+
+    // الوسوم
+    for (const t of TAGS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tag";
+      b.textContent = t;
+      b.addEventListener("click", () => {
+        tags.has(t) ? tags.delete(t) : tags.add(t);
+        b.classList.toggle("on", tags.has(t));
+      });
+      $("tags").appendChild(b);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    $("submit").addEventListener("click", async () => {
+      if (!stars) return;
+      const branch = hasOrder ? params.branch : $("branch").value;
+      const cars = hasOrder ? params.cars : clean($("car").value, 80);
+      if (!cars) {
+        $("err").textContent = "أدخل رقم السيارة";
+        return;
+      }
+      $("submit").disabled = true;
+      $("submit").textContent = "جاري الإرسال...";
+      const data = {
+        branch_id: branch,
+        order_id: params.orderId,
+        phone: params.phone,
+        car_numbers: cars,
+        employee_name: params.employee,
+        stars,
+        tags: [...tags],
+        comment: clean($("comment").value, 1000),
+        source: hasOrder ? "link" : "manual",
+        created_at: serverTimestamp(),
+      };
+      try {
+        // تقييم واحد لكل طلب: معرّف التقييم = رقم الطلب
+        if (params.orderId) await setDoc(doc(db, "ratings", params.orderId), data);
+        else await addDoc(collection(db, "ratings"), data);
+        showDone(true);
+      } catch (e) {
+        if (params.orderId && String(e && e.code).includes("permission-denied")) {
+          showDone(false); // قُيّم هذا الطلب مسبقاً
+        } else {
+          $("err").textContent = "تعذر إرسال التقييم، تحقق من الإنترنت وحاول مرة أخرى.";
+          $("submit").disabled = false;
+          $("submit").textContent = "إرسال التقييم";
+        }
+      }
+    });
+
+    function showDone(fresh) {
+      $("formCard").classList.add("hidden");
+      $("doneCard").classList.remove("hidden");
+      if (!fresh) {
+        $("doneTitle").textContent = "تم تقييم هذا الطلب مسبقاً ✅";
+        $("doneText").textContent = "شكراً لكم، تقييمكم محفوظ لدينا.";
+      }
+    }
+  </script>
+</body>
+</html>

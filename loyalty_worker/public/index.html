@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>بطاقة مغسلة النموذج</title>
+  <meta name="description" content="اجمع 5 نجوم واحصل على غسلة مجانية من مغسلة النموذج.">
+  <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/img/icon.png">
+  <link rel="apple-touch-icon" href="/img/icon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main>
+    <p class="tip" id="tip" hidden>لإضافة البطاقة إلى المحفظة، افتح هذه الصفحة في Safari أو Chrome من قائمة المتصفح.</p>
+
+    <section class="pass wait" id="pass" aria-label="بطاقة الولاء">
+      <header>
+        <div class="brand"><span id="brandLine">مغسلة النموذج</span><small id="branchLine">بطاقة العميل المميز</small></div>
+        <dl class="count"><dt>النجوم</dt><dd id="count">0 / 5</dd></dl>
+      </header>
+      <img class="car" src="/img/car.png" width="800" height="188" alt="">
+      <ul class="stars" id="stars" role="img" aria-label="0 من 5 نجوم"></ul>
+      <dl class="row">
+        <div><dt>الاسم</dt><dd id="cardName">اسمك هنا</dd></div>
+        <div><dt>المكافأة</dt><dd id="reward">5 نجوم = غسلة مجانية</dd></div>
+      </dl>
+    </section>
+
+    <div aria-live="polite">
+      <h1 id="title">لحظة من فضلك</h1>
+      <p id="text">نتحقق من بطاقتك.</p>
+    </div>
+
+    <p class="status" id="status" role="status" hidden></p>
+
+    <div class="pick" id="pick" hidden>
+      <label for="branch">الفرع</label>
+      <select id="branch">
+        <option value="" hidden>اختر الفرع</option>
+        <option value="north">فرع الشمال - تنظيف و تلميع السيارات</option>
+        <option value="south">فرع الجنوب - تلميع و تغيير زيوت السيارات</option>
+      </select>
+    </div>
+
+    <form id="form" hidden novalidate>
+      <div>
+        <label for="name">الاسم</label>
+        <input id="name" name="name" autocomplete="name" maxlength="40" enterkeyhint="next">
+      </div>
+      <div>
+        <label for="phone">رقم الهاتف</label>
+        <div class="phone">
+          <select id="country" aria-label="مفتاح الخط"></select>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" enterkeyhint="done">
+        </div>
+      </div>
+      <div id="bot"></div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="btn" id="join">احصل على بطاقتك</button>
+    </form>
+
+    <button class="btn" id="add" type="button" hidden></button>
+    <a class="btn" id="wallet" target="_blank" rel="noopener" hidden>أضف البطاقة إلى المحفظة</a>
+    <button class="btn plain" id="retry" type="button" hidden>حاول مرة أخرى</button>
+    <p class="note" id="note" hidden></p>
+  </main>
+  <footer>فرع الشمال وفرع الجنوب <a href="tel:+96890000001">90000001</a></footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
